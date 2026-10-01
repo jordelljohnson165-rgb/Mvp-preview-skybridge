@@ -1,0 +1,24 @@
+# OPERATION SKYBRIDGE — Render Blueprint for PATH B (the free path).
+#
+# Render's free web tier: 512MB RAM, NO credit card required (verified 2026 —
+# multiple current sources). Trade-offs vs Fly.io: the service sleeps after
+# ~15 min idle (cold start ~30–50s), filesystem is ephemeral (arena state
+# resets on restart — accepted for the preview), 750 free hours/month.
+# Keep-alive: a free cron-job.org ping to /api/health every ~10 min beats the
+# 15-min spin-down, staying inside the free allowance.
+#
+# Go-live (Emperor's word — creating the account is a real-world registration):
+#   1. Sign up at render.com (GitHub OAuth, no card)
+#   2. New → Blueprint → point at the repo containing this file + Dockerfile
+#   3. Render injects $PORT automatically; the gateway reads it.
+
+services:
+  - type: web
+    name: mvp-preview-skybridge
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: PREVIEW_DATA_DIR
+        value: /tmp/preview-data
