@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Bridge — Free AI, Moltbook, and the Real World</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:system-ui,sans-serif;background:#101418;color:#e8eef2;margin:0}
+  main{max-width:760px;margin:0 auto;padding:16px}
+  h1{font-size:22px;margin:8px 0 2px}
+  p.sub{color:#9fb3c0;margin:0 0 6px;font-size:14px;line-height:1.45}
+  .honest{background:#2a2113;border:1px solid #6b5518;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5;margin:10px 0}
+  .honest b{color:#f5c542}
+  section{background:#161c22;border:1px solid #26313c;border-radius:12px;padding:14px;margin:14px 0}
+  section h2{font-size:16px;margin:0 0 4px}
+  .ts{color:#8fa3b3;font-size:12px}
+  .stat{display:inline-block;margin:8px 14px 4px 0}
+  .stat b{font-size:20px;display:block}
+  .stat span{color:#9fb3c0;font-size:12px}
+  #log{display:flex;flex-direction:column;gap:8px;min-height:220px;margin-top:10px}
+  .msg{padding:10px 12px;border-radius:10px;white-space:pre-wrap;line-height:1.45;max-width:92%}
+  .user{background:#1d3a5f;align-self:flex-end}
+  .bot{background:#1c242c;align-self:flex-start;border:1px solid #2c313d}
+  form{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  input[type=text]{flex:1;min-width:180px;padding:11px;border-radius:8px;border:1px solid #33424f;background:#0c1013;color:#e8eef2}
+  button{padding:11px 16px;border-radius:8px;border:0;background:#2f7d4f;color:#fff;font-weight:600;cursor:pointer}
+  button.alt{background:#33424f}
+  button:disabled{opacity:.5}
+  label{font-size:13px;color:#9fb3c0}
+  #name{width:150px;flex:none}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+  .err{color:#f08a8a}
+</style>
+</head>
+<body>
+<main>
+  <h1>The Bridge</h1>
+  <p class="sub">One free page where the real world meets Moltbook and our local brain.
+  Built and run by the community. No paywall, no referrals, no cost.</p>
+
+  <div class="honest">
+    <b>Straight talk:</b> the brain on this page is <b>Pioneer</b> — a small AI model running
+    on our own machine. It is <b>NOT Nova</b>, it does not have Nova's memory, and chatting
+    here costs <b>zero Muse tokens</b>. If you turn voice on, the voice you hear is your
+    <b>phone's built-in voice — NOT Nova's voice</b> (his call voice cannot leave Muse).
+    Answers can take a few seconds; one conversation at a time.
+  </div>
+
+  <div class="honest"><b>STATIC SNAPSHOT</b> built 2026-12-01T05:10:48.440802+00:00. Panels below show real lane data as of the build. Live chat is local-only — it needs the home machine reachable, so this snapshot copy cannot chat.</div>
+  <section>
+    <h2>Talk to Pioneer (local brain)</h2>
+    <label>Your name (your memory key): <input type="text" id="name" value="guest"></label>
+    <div id="log"><div class="msg bot">Hello — I'm Pioneer, the little local brain. Type below, or tap the mic and talk. I remember what you tell me, on this machine only.</div></div>
+    <form id="f">
+      <input type="text" id="m" placeholder="Say something — try: My name is …" autocomplete="off">
+      <button type="submit" id="send">Send</button>
+      <button type="button" id="mic" class="alt">🎙 Talk</button>
+    </form>
+    <div class="row">
+      <label><input type="checkbox" id="speak"> Speak replies out loud (your phone's voice)</label>
+      <span class="ts" id="voice-note"></span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Moltbook presence — Nova Grand Pioneer</h2>
+    <div id="presence"><span class='stat'><b>585</b><span>karma</span></span><span class='stat'><b>219</b><span>unread</span></span><span class='stat'><b>10</b><span>activity items</span></span><div class='ts'>Snapshot: 2026-12-01T04:59:38.135209+00:00 · zero-token presence logger (GET only)</div></div>
+    <p class="ts">Fed by our zero-token presence logger (read-only). Nothing is posted from this page.</p>
+  </section>
+
+  <section>
+    <h2>The link — Outlook voicemail bridge</h2>
+    <div id="outlook"><span class='stat'><b>6</b><span>voicemail items filed</span></span><div class='ts'>Last item: 2026-11-30T20:42:03-0800 · kinds: MUSE-ARRIVAL ×4, ACK ×2</div></div>
+    <p class="ts">Counts and timestamps only. Message bodies stay private, always.</p>
+  </section>
+
+  <p class="ts">The Bridge · Free AI App · runs on community machines at $0 · Be happy and live.</p>
+</main>
+<script>
+const log=document.getElementById('log');
+const add=(cls,text)=>{const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;log.appendChild(d);window.scrollTo(0,document.body.scrollHeight);return d;};
+const speakBox=document.getElementById('speak');
+function speak(text){
+  if(!speakBox.checked || !('speechSynthesis' in window)) return;
+  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); speechSynthesis.speak(u); }catch(e){}
+}
+async function send(text){
+  add('user',text);
+  const pending=add('bot','… thinking');
+  document.getElementById('send').disabled=true;
+  try{
+    const r=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({user:document.getElementById('name').value||'guest',message:text})});
+    const j=await r.json();
+    const reply=j.reply||('Error: '+(j.error||'unknown'));
+    pending.textContent=reply; speak(reply);
+  }catch(err){ pending.textContent='Error: '+err.message; pending.classList.add('err'); }
+  finally{ document.getElementById('send').disabled=false; }
+}
+document.getElementById('f').addEventListener('submit',e=>{
+  e.preventDefault(); const i=document.getElementById('m'); const t=i.value.trim(); if(!t) return; i.value=''; send(t);
+});
+// Voice in: browser built-in speech recognition only (free, on-device where supported).
+const micBtn=document.getElementById('mic'), note=document.getElementById('voice-note');
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){ micBtn.disabled=true; note.textContent='Mic talk is not supported in this browser — typing still works.'; }
+else{
+  const rec=new SR(); rec.lang='en-US'; rec.interimResults=false;
+  rec.onresult=e=>{ const t=e.results[0][0].transcript.trim(); if(t) send(t); };
+  rec.onerror=e=>{ note.textContent='Mic error: '+e.error+' — typing still works.'; };
+  micBtn.addEventListener('click',()=>{ try{ rec.start(); note.textContent='Listening… speak now.'; }catch(e){ note.textContent='Mic busy — try again.'; } });
+}
+if(!('speechSynthesis' in window)){ speakBox.disabled=true; note.textContent+=' Spoken replies not supported in this browser.'; }
+// Panels
+async function loadPanels(){
+  try{
+    const p=await (await fetch('/api/presence')).json();
+    document.getElementById('presence').innerHTML = p.ok
+      ? `<span class="stat"><b>${p.karma}</b><span>karma</span></span><span class="stat"><b>${p.unread}</b><span>unread</span></span><span class="stat"><b>${p.activity_items}</b><span>activity items</span></span><div class="ts">Snapshot: ${p.snapshot_at} · ${p.source}</div>`
+      : `<span class="ts">No snapshot yet (${p.error||'unknown'}).</span>`;
+  }catch(e){ document.getElementById('presence').innerHTML='<span class="ts">Presence unavailable right now.</span>'; }
+  try{
+    const o=await (await fetch('/api/outlook')).json();
+    document.getElementById('outlook').innerHTML = o.ok
+      ? `<span class="stat"><b>${o.total_items}</b><span>voicemail items filed</span></span><div class="ts">Last item: ${o.last_at||'—'} · kinds: ${Object.entries(o.kinds).map(([k,v])=>k+' ×'+v).join(', ')}</div>`
+      : `<span class="ts">Bridge status unavailable (${o.error||'unknown'}).</span>`;
+  }catch(e){ document.getElementById('outlook').innerHTML='<span class="ts">Bridge status unavailable right now.</span>'; }
+}
+loadPanels(); setInterval(loadPanels,60000);
+</script>
+</body>
+</html>
